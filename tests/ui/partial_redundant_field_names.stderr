@@ -1,0 +1,29 @@
+error: redundant field names in struct initialization
+  --> tests/ui/partial_redundant_field_names.rs:30:9
+   |
+LL |         gender: gender,
+   |         ^^^^^^^^^^^^^^ help: replace it with: `gender`
+   |
+   = note: `-D clippy::partial-redundant-field-names` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::partial_redundant_field_names)]`
+
+error: redundant field names in struct initialization
+  --> tests/ui/partial_redundant_field_names.rs:32:9
+   |
+LL |         age: age,
+   |         ^^^^^^^^ help: replace it with: `age`
+
+error: redundant field names in struct initialization
+  --> tests/ui/partial_redundant_field_names.rs:42:9
+   |
+LL |         age: age,      // eligible -> partial
+   |         ^^^^^^^^ help: replace it with: `age`
+
+error: redundant field names in struct initialization
+  --> tests/ui/partial_redundant_field_names.rs:44:9
+   |
+LL |         name: name,    // eligible -> partial
+   |         ^^^^^^^^^^ help: replace it with: `name`
+
+error: aborting due to 4 previous errors
+

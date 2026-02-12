@@ -9,7 +9,8 @@ use rustc_session::impl_lint_pass;
 declare_clippy_lint! {
     /// ### What it does
     /// Checks for fields in struct literals where shorthands
-    /// could be used.
+    /// could be used, and all non-shorthand fields in the literal
+    /// are eligible for shorthand.
     ///
     /// ### Why is this bad?
     /// If the field and variable names are the same,
@@ -35,6 +36,38 @@ declare_clippy_lint! {
     "checks for fields in struct literals where shorthands could be used"
 }
 
+declare_clippy_lint! {
+    /// ### What it does
+    /// Checks for fields in struct literals where shorthands could be used,
+    /// but other fields in the same literal cannot use shorthands.
+    ///
+    /// ### Why is this bad?
+    /// Using shorthand for only some fields while others use
+    /// `field: value` syntax creates inconsistent style within the
+    /// struct literal.
+    ///
+    /// ### Example
+    /// ```no_run
+    /// # struct Foo { bar: u8, baz: u8 }
+    /// let bar: u8 = 123;
+    /// let val: u8 = 456;
+    ///
+    /// let foo = Foo { bar: bar, baz: val };
+    /// ```
+    /// Use instead:
+    /// ```no_run
+    /// # struct Foo { bar: u8, baz: u8 }
+    /// let bar: u8 = 123;
+    /// let val: u8 = 456;
+    ///
+    /// let foo = Foo { bar, baz: val };
+    /// ```
+    #[clippy::version = "1.86.0"]
+    pub PARTIAL_REDUNDANT_FIELD_NAMES,
+    pedantic,
+    "checks for redundant field names in struct initialization where not all fields can use shorthand"
+}
+
 pub struct RedundantFieldNames {
     msrv: MsrvStack,
 }
@@ -47,7 +80,7 @@ impl RedundantFieldNames {
     }
 }
 
-impl_lint_pass!(RedundantFieldNames => [REDUNDANT_FIELD_NAMES]);
+impl_lint_pass!(RedundantFieldNames => [REDUNDANT_FIELD_NAMES, PARTIAL_REDUNDANT_FIELD_NAMES]);
 
 impl EarlyLintPass for RedundantFieldNames {
     fn check_expr(&mut self, cx: &EarlyContext<'_>, expr: &Expr) {
@@ -59,24 +92,42 @@ impl EarlyLintPass for RedundantFieldNames {
             return;
         }
         if let ExprKind::Struct(ref se) = expr.kind {
+            let mut eligible_fields = Vec::new();
+            let mut has_non_shortenable = false;
+
             for field in &se.fields {
-                if !field.is_shorthand
-                    && let ExprKind::Path(None, path) = &field.expr.kind
+                if field.is_shorthand {
+                    continue;
+                }
+
+                if let ExprKind::Path(None, path) = &field.expr.kind
                     && let [segment] = path.segments.as_slice()
                     && segment.args.is_none()
                     && segment.ident == field.ident
                     && field.span.eq_ctxt(field.ident.span)
                 {
-                    span_lint_and_sugg(
-                        cx,
-                        REDUNDANT_FIELD_NAMES,
-                        field.span,
-                        "redundant field names in struct initialization",
-                        "replace it with",
-                        field.ident.to_string(),
-                        Applicability::MachineApplicable,
-                    );
+                    eligible_fields.push(field);
+                } else {
+                    has_non_shortenable = true;
                 }
+            }
+
+            let lint = if has_non_shortenable {
+                PARTIAL_REDUNDANT_FIELD_NAMES
+            } else {
+                REDUNDANT_FIELD_NAMES
+            };
+
+            for field in eligible_fields {
+                span_lint_and_sugg(
+                    cx,
+                    lint,
+                    field.span,
+                    "redundant field names in struct initialization",
+                    "replace it with",
+                    field.ident.to_string(),
+                    Applicability::MachineApplicable,
+                );
             }
         }
     }

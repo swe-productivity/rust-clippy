@@ -793,6 +793,7 @@ define_Conf! {
         non_std_lazy_statics,
         option_as_ref_deref,
         or_fun_call,
+        partial_redundant_field_names,
         ptr_as_ptr,
         question_mark,
         redundant_field_names,
