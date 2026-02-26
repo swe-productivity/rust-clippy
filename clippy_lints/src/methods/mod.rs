@@ -50,6 +50,7 @@ mod iter_nth_zero;
 mod iter_on_single_or_empty_collections;
 mod iter_out_of_bounds;
 mod iter_overeager_cloned;
+mod iter_position_unwrap;
 mod iter_skip_next;
 mod iter_skip_zero;
 mod iter_with_drain;
@@ -1285,6 +1286,32 @@ declare_clippy_lint! {
     pub ITER_SKIP_NEXT,
     style,
     "using `.skip(x).next()` on an iterator"
+}
+
+declare_clippy_lint! {
+    /// ### What it does
+    /// Checks for calls to `.position(..).unwrap()` on an iterator.
+    ///
+    /// ### Why is this bad?
+    /// `.position()` returns `None` if the predicate never matches.
+    /// Calling `.unwrap()` will panic in that case.
+    ///
+    /// ### Example
+    /// ```no_run
+    /// let v = vec!['a', '|', 'b'];
+    /// let idx = v.iter().position(|&ch| ch == '|').unwrap();
+    /// ```
+    /// Consider instead:
+    /// ```no_run
+    /// let v = vec!['a', '|', 'b'];
+    /// if let Some(idx) = v.iter().position(|&ch| ch == '|') {
+    ///     // use idx
+    /// }
+    /// ```
+    #[clippy::version = "1.87.0"]
+    pub ITER_POSITION_UNWRAP,
+    style,
+    "calling `.position(..).unwrap()` on an iterator, which panics if not found"
 }
 
 declare_clippy_lint! {
@@ -4824,6 +4851,7 @@ impl_lint_pass!(Methods => [
     ITER_NTH_ZERO,
     BYTES_NTH,
     ITER_SKIP_NEXT,
+    ITER_POSITION_UNWRAP,
     GET_UNWRAP,
     GET_LAST_WITH_LEN,
     STRING_EXTEND_CHARS,
@@ -5600,6 +5628,9 @@ impl Methods {
                         },
                         Some((sym::or, recv, [or_arg], or_span, _)) => {
                             or_then_unwrap::check(cx, expr, recv, or_arg, or_span);
+                        },
+                        Some((sym::position, _, [_], _, _)) => {
+                            iter_position_unwrap::check(cx, expr, recv);
                         },
                         _ => {},
                     }

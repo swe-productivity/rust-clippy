@@ -1,0 +1,17 @@
+error: called `.position(..).unwrap()` on an iterator; this panics if the element is not found
+  --> tests/ui/iter_position_unwrap.rs:7:16
+   |
+LL |     let _idx = v.iter().position(|&ch| ch == '|').unwrap();
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `-D clippy::iter-position-unwrap` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::iter_position_unwrap)]`
+
+error: called `.position(..).unwrap()` on an iterator; this panics if the element is not found
+  --> tests/ui/iter_position_unwrap.rs:11:17
+   |
+LL |     let _idx2 = (0..10).position(|x| x == 5).unwrap();
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: aborting due to 2 previous errors
+
