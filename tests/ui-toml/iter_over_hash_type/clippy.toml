@@ -1,0 +1,4 @@
+unordered-iterables = [
+    "MyUnordered",
+    {path = "MyReasoned", reason = "iteration is non-deterministic"},
+]

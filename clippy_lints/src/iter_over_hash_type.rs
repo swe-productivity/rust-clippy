@@ -1,9 +1,37 @@
-use clippy_utils::diagnostics::span_lint;
+use clippy_config::Conf;
+use clippy_config::types::{DisallowedPathWithoutReplacement, create_disallowed_map};
+use clippy_utils::diagnostics::{span_lint, span_lint_and_help};
 use clippy_utils::higher::ForLoop;
+use clippy_utils::paths::PathNS;
 use clippy_utils::res::MaybeDef;
+use clippy_utils::sym::{disallowed_types, span_lint_and_then};
+use rustc_hir::def_id::DefIdMap;
 use rustc_lint::{LateContext, LateLintPass};
-use rustc_session::declare_lint_pass;
+use rustc_middle::ty::TyCtxt;
+use rustc_session::{declare_lint_pass, impl_lint_pass};
 use rustc_span::sym;
+
+use crate::disallowed_types;
+
+pub struct IterOverHashType {
+    unordered_iterables: DefIdMap<(&'static str, &'static DisallowedPathWithoutReplacement)>,
+}
+
+impl IterOverHashType {
+    pub fn new(conf: &'static Conf, tcx: TyCtxt<'_>) -> Self {
+        let (def_ids, _) = create_disallowed_map(
+            tcx,
+            &conf.unordered_iterables,
+            PathNS::Type,
+            disallowed_types::def_kind_predicate,
+            "type",
+            false,
+        );
+        Self {
+            unordered_iterables: def_ids,
+        }
+    }
+}
 
 declare_clippy_lint! {
     /// ### What it does
@@ -35,7 +63,7 @@ declare_clippy_lint! {
     "iterating over unordered hash-based types (`HashMap` and `HashSet`)"
 }
 
-declare_lint_pass!(IterOverHashType => [ITER_OVER_HASH_TYPE]);
+impl_lint_pass!(IterOverHashType => [ITER_OVER_HASH_TYPE]);
 
 impl LateLintPass<'_> for IterOverHashType {
     fn check_expr(&mut self, cx: &LateContext<'_>, expr: &'_ rustc_hir::Expr<'_>) {
@@ -55,14 +83,23 @@ impl LateLintPass<'_> for IterOverHashType {
         if let Some(for_loop) = ForLoop::hir(expr)
             && !for_loop.body.span.from_expansion()
             && let ty = cx.typeck_results().expr_ty(for_loop.arg).peel_refs()
-            && hash_iter_tys.into_iter().any(|sym| ty.is_diag_item(cx, sym))
         {
-            span_lint(
-                cx,
-                ITER_OVER_HASH_TYPE,
-                expr.span,
-                "iteration over unordered hash-based type",
-            );
+            if hash_iter_tys.into_iter().any(|sym| ty.is_diag_item(cx, sym)) {
+                span_lint(
+                    cx,
+                    ITER_OVER_HASH_TYPE,
+                    expr.span,
+                    "iteration over unordered hash-based type",
+                );
+            } else if  let Some(adt) = ty.ty_adt_def() && let Some(&(path, disallowed_path)) = self.unordered_iterables.get(&adt.did()) {
+                span_lint_and_then(
+                    cx,
+                    ITER_OVER_HASH_TYPE,
+                    expr.span,
+                    format!("iteration over unordered  type `{path}`"),
+                    disallowed_path.diag_amendment(expr.span),
+                );
+            }
         }
     }
 }

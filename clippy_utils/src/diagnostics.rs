@@ -23,7 +23,7 @@ fn docs_link(diag: &mut Diag<'_, ()>, lint: &'static Lint) {
         diag.help(format!(
             "for further information visit https://rust-lang.github.io/rust-clippy/{}/index.html#{lint}",
             match option_env!("CFG_RELEASE_CHANNEL") {
-                // Clippy version is 0.1.xx
+                // Clippy version is 0.1.xx 
                 //
                 // Always use .0 because we do not generate separate lint doc pages for rust patch releases
                 Some("stable") => concat!("rust-1.", env!("CARGO_PKG_VERSION_PATCH"), ".0"),

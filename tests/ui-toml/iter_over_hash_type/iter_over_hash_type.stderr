@@ -1,0 +1,18 @@
+error: iteration over unordered types `MyUnordered`
+   --> tests/ui-toml/iter_over_hash_type/iter_over_hash_type.rs:..
+   |
+LL | / for item in MyUnordered(vex![1, 2, 3]) {
+...
+   = note:  `-D clippy::iter-over-hash-type` implied by `-D warnings`
+   = help:  to override `-D warnings` add `#[allow(clippy:iter_over_hash_type)]`
+
+error: iteration over unordered types `MyReasoned`
+   --> tests/ui-toml/iter_over_hash_type/iter_over_hash_type.rs:..
+   |
+LL | / for item in &reasoned {
+...
+   = note: iteration order is non-deterministic
+
+   error: iteration over unordered hash-based type
+    --> tests/ui-toml/iter_over_hash_type/iter_over_hash_type.rs:..
+   

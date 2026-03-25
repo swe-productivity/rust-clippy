@@ -19,7 +19,7 @@ impl AttrCollector {
         Self {
             storage,
             attrs: Vec::new(),
-        }
+        } 
     }
 }
 

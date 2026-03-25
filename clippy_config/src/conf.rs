@@ -342,6 +342,10 @@ fn span_from_toml_range(file: &SourceFile, span: Range<usize>) -> Span {
 }
 
 define_Conf! {
+    /// Whether to allow unordered_iterables
+    #[disallowed_paths_allow_replacements = false]
+    #[lints(iter_over_hash_type)]
+    unordered_iterables: Vec<DisallowedPathWithoutReplacement> = Vec::new(),
     /// Which crates to allow absolute paths from
     #[lints(absolute_paths)]
     absolute_paths_allowed_crates: Vec<String> = Vec::new(),
