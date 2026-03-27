@@ -1,0 +1,20 @@
+error: manual iteration to get consecutive slice elements
+--> tests/ui/manual_get_disjoint.rs
+ |  /    let mut iter = slice.iter();
+ |  |    let item1 = iter.nth(1).unwrap();
+ |  |    let item2 = iter.next().unwrap();
+ |  |    let item3 = iter.next().unwrap();
+ |  |-----------------------------------------^
+ |
+ = note: `-D clippy::manual-get-disjoint` implied by `-D warnings`
+ = help: try: `let [_item1, item2, item3] = slice.first_chunk().unwrap();
+
+error: manual iteration to get consecutive slice elements
+--> tests/ui/manual_get_disjoint.rs
+ |  /    let mut iter = slice.iter();
+ |  |    let item1 = iter.nth(1).unwrap();
+ |  |    let item2 = iter.next().unwrap();
+ |  |-----------------------------------------^
+ |
+ = note: `-D clippy::manual-get-disjoint` implied by `-D warnings`
+ = help: try: `let [_item1, item2] = slice.first_chunk().unwrap();

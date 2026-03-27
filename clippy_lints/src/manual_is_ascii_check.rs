@@ -6,7 +6,7 @@ use clippy_utils::res::MaybeResPath;
 use clippy_utils::sugg::Sugg;
 use clippy_utils::{higher, is_in_const_context, peel_ref_operators, sym};
 use rustc_ast::LitKind::{Byte, Char};
-use rustc_ast::ast::RangeLimits;
+use rustc_ast::ast::RangeLimits; 
 use rustc_errors::Applicability;
 use rustc_hir::{Expr, ExprKind, Lit, Node, Param, PatExpr, PatExprKind, PatKind, RangeEnd};
 use rustc_lint::{LateContext, LateLintPass};

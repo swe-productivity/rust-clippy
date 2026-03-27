@@ -21,6 +21,8 @@ macro_rules! msrv_aliases {
     };
 }
 
+pub const FIRST_CHUNKS: RustcVersion = RustcVersion { major: 1, minor: 94, patch: 0 };
+
 // names may refer to stabilized feature flags or library items
 msrv_aliases! {
     1,91,0 { DURATION_FROM_MINUTES_HOURS }

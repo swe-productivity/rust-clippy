@@ -195,6 +195,7 @@ mod loops;
 mod macro_metavars_in_unsafe;
 mod macro_use;
 mod main_recursion;
+mod manual_get_disjoint;
 mod manual_abs_diff;
 mod manual_assert;
 mod manual_async_fn;
@@ -525,6 +526,7 @@ pub fn register_lint_passes(store: &mut rustc_lint::LintStore, conf: &'static Co
     let late_lints: [Box<
         dyn for<'tcx> Fn(TyCtxt<'tcx>) -> Box<dyn LateLintPass<'tcx> + 'tcx> + sync::DynSend + sync::DynSync,
     >; _] = [
+        Box::new(move |_| Box::new(manual_get_disjoint::ManualGetDisjoint::new(conf.msrv))),
         Box::new(move |_| Box::new(operators::arithmetic_side_effects::ArithmeticSideEffects::new(conf))),
         Box::new(|_| Box::new(utils::dump_hir::DumpHir)),
         Box::new(|_| Box::new(utils::author::Author)),
